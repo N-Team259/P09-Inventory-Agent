@@ -2,5 +2,7 @@
 .venv/
 __pycache__/
 **/__pycache__/
+.pytest_cache/
 database/*.db
 prototype/database/*.db
+prototype_v01/db/*.db

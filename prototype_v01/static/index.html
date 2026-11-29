@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>N-Team | P09 متابعة المخزون</title>
+<style>
+  :root {
+    --navy: #0B2545;
+    --navy-2: #123A66;
+    --purple: #7C3AED;
+    --purple-soft: #A78BFA;
+    --bg: #061427;
+    --panel: rgba(11, 37, 69, .72);
+    --line: rgba(167, 139, 250, .22);
+    --text: #EAF2FF;
+    --muted: #9FB3CC;
+    --ok: #34D399;
+    --warn: #FBBF24;
+    --bad: #F87171;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: Tahoma, Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(circle at 15% 0%, rgba(124,58,237,.28), transparent 40%),
+      linear-gradient(160deg, var(--navy), var(--bg) 70%);
+  }
+  header {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 14px 22px; border-bottom: 1px solid var(--line);
+    background: rgba(6, 20, 39, .55); backdrop-filter: blur(8px);
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .mark {
+    width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(135deg, var(--purple), var(--navy-2)); font-weight: 800;
+  }
+  h1 { font-size: 18px; margin: 0; }
+  .sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .role { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  select, textarea, button {
+    font-family: inherit; font-size: 13px; color: var(--text);
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 10px;
+  }
+  select { padding: 8px 10px; min-width: 210px; }
+  .wrap { padding: 18px 22px 28px; max-width: 1400px; margin: auto; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { padding: 12px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+  .kpi b { display: block; font-size: 22px; color: var(--purple-soft); }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); gap: 14px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+  .panel h2 { font-size: 14px; margin: 0 0 10px; color: var(--purple-soft); }
+  .chat { height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 6px; }
+  .bubble { max-width: 88%; padding: 10px 12px; border-radius: 12px; line-height: 1.8; white-space: pre-wrap; font-size: 13px; }
+  .bubble.user { align-self: flex-end; background: rgba(124,58,237,.28); border: 1px solid var(--line); }
+  .bubble.agent { align-self: flex-start; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+  .composer { display: flex; gap: 8px; margin-top: 10px; }
+  textarea { flex: 1; min-height: 52px; padding: 10px; resize: vertical; }
+  button { padding: 10px 16px; cursor: pointer; background: var(--purple); border-color: var(--purple); font-weight: 700; }
+  button.ghost { background: transparent; }
+  button.danger { background: #7f1d1d; border-color: #991b1b; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .side { display: flex; flex-direction: column; gap: 14px; }
+  .draft { border: 1px solid var(--line); border-radius: 12px; padding: 10px; margin-bottom: 8px; font-size: 12px; }
+  .draft .row { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .pill { border-radius: 999px; padding: 2px 8px; font-size: 11px; background: rgba(251,191,36,.16); color: var(--warn); }
+  .pill.ok { background: rgba(52,211,153,.15); color: var(--ok); }
+  .pill.bad { background: rgba(248,113,113,.15); color: var(--bad); }
+  .actions { display: flex; gap: 6px; margin-top: 8px; }
+  .actions button { padding: 6px 10px; font-size: 11px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  th, td { text-align: right; padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.06); }
+  th { color: var(--muted); font-weight: 400; }
+  .hint { color: var(--muted); font-size: 11px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="mark">N</div>
+    <div><h1>N-Team | متابعة مخزون المواد والمستلزمات</h1><div class="sub">Prototype v0.1 — P09</div></div>
+  </div>
+  <div class="role">
+    <span>الدور الحالي:</span>
+    <select id="roleSelect" aria-label="اختيار المستخدم التجريبي"></select>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <section class="panel">
+      <h2>المحادثة الذكية</h2>
+      <div class="chat" id="chat"></div>
+      <div class="composer">
+        <textarea id="message" placeholder="اكتب سؤالك عن المخزون، مثال: هل يوجد نقص في كابلات الشبكة؟"></textarea>
+        <button id="sendBtn">إرسال</button>
+      </div>
+      <div class="hint">الوكيل يقترح مسودات فقط، ولا يعدّل الرصيد قبل اعتماد المسؤول.</div>
+    </section>
+    <div class="side">
+      <section class="panel">
+        <h2>مسودات بانتظار الاعتماد</h2>
+        <div id="drafts"></div>
+      </section>
+      <section class="panel">
+        <h2>سجل تنفيذ الأدوات</h2>
+        <table><thead><tr><th>الأداة</th><th>الحالة</th><th>الزمن</th></tr></thead><tbody id="logs"></tbody></table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let users = [];
+let currentUser = null;
+let busy = false;
+
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+
+async function api(path, options) {
+  const response = await fetch(path, options);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.detail || 'تعذّر إكمال الطلب');
+  return data;
+}
+
+function renderRole() {
+  const select = $('roleSelect');
+  select.innerHTML = '';
+  users.forEach(u => {
+    const option = el('option', `${u.full_name} (${u.role})`);
+    option.value = String(u.id);
+    select.appendChild(option);
+  });
+  if (!currentUser && users.length) currentUser = users[0];
+  select.value = String(currentUser ? currentUser.id : '');
+  select.onchange = () => {
+    currentUser = users.find(u => u.id === Number(select.value));
+    renderDrafts(lastState.drafts || []);
+  };
+}
+
+function renderKpis(state) {
+  const box = $('kpis');
+  box.innerHTML = '';
+  const labels = { items: 'المواد', departments: 'الأقسام', low_stock: 'رصيد منخفض', pending_approvals: 'مسودات معلّقة' };
+  Object.entries(labels).forEach(([key, label]) => {
+    const card = el('div', '', 'kpi');
+    card.appendChild(el('b', String(state.kpis[key] ?? 0)));
+    card.appendChild(el('span', label));
+    box.appendChild(card);
+  });
+}
+
+let lastState = { drafts: [] };
+
+function renderDrafts(drafts) {
+  const box = $('drafts');
+  box.innerHTML = '';
+  const pending = (drafts || []).filter(d => d.status === 'PENDING');
+  if (!pending.length) { box.appendChild(el('div', 'لا توجد مسودات معلّقة حالياً.', 'hint')); return; }
+  const canApprove = currentUser && currentUser.role === 'APPROVER';
+  pending.forEach(d => {
+    let p = {};
+    try { p = JSON.parse(d.payload_json); } catch (e) { p = {}; }
+    const card = el('div', '', 'draft');
+    const head = el('div', '', 'row');
+    head.appendChild(el('strong', `مسودة #${d.id}`));
+    head.appendChild(el('span', 'PENDING', 'pill'));
+    card.appendChild(head);
+    card.appendChild(el('div', `${p.item_name || 'مادة'} — ${p.quantity ?? '?'} ${p.unit || ''}`));
+    card.appendChild(el('div', `من ${p.from_department || '?'} إلى ${p.to_department || '?'}`, 'hint'));
+    if (canApprove) {
+      const actions = el('div', '', 'actions');
+      const approve = el('button', 'اعتماد');
+      const reject = el('button', 'رفض', 'danger');
+      approve.onclick = () => decide(d.id, 'APPROVED');
+      reject.onclick = () => decide(d.id, 'REJECTED');
+      actions.appendChild(approve); actions.appendChild(reject);
+      card.appendChild(actions);
+    } else {
+      card.appendChild(el('div', 'صلاحية مشاهدة فقط — الاعتماد للمسؤول.', 'hint'));
+    }
+    box.appendChild(card);
+  });
+}
+
+function renderLogs(logs) {
+  const body = $('logs');
+  body.innerHTML = '';
+  (logs || []).slice(0, 10).forEach(l => {
+    const tr = document.createElement('tr');
+    tr.appendChild(el('td', l.tool_name));
+    const cls = l.status === 'SUCCESS' ? 'ok' : (String(l.status).includes('ERROR') || l.status === 'TIMEOUT' ? 'bad' : '');
+    tr.appendChild(el('td', l.status, `pill ${cls}`.trim()));
+    tr.appendChild(el('td', `${Number(l.duration_ms || 0).toFixed(1)}ms`));
+    body.appendChild(tr);
+  });
+}
+
+async function refresh() {
+  const state = await api('/api/state');
+  lastState = state;
+  if (!users.length) { users = state.users; renderRole(); }
+  renderKpis(state);
+  renderDrafts(state.drafts);
+  renderLogs(state.logs);
+}
+
+async function send() {
+  if (busy || !currentUser) return;
+  const text = $('message').value.trim();
+  if (!text) return;
+  busy = true;
+  $('sendBtn').disabled = true;
+  $('chat').appendChild(el('div', text, 'bubble user'));
+  $('message').value = '';
+  try {
+    const result = await api('/api/chat', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: text, user_id: currentUser.id})
+    });
+    $('chat').appendChild(el('div', result.reply, 'bubble agent'));
+  } catch (err) {
+    $('chat').appendChild(el('div', `تعذّر إكمال الطلب: ${err.message}`, 'bubble agent'));
+  } finally {
+    busy = false;
+    $('sendBtn').disabled = false;
+    $('chat').scrollTop = $('chat').scrollHeight;
+    await refresh();
+  }
+}
+
+async function decide(draftId, decision) {
+  if (!currentUser) return;
+  try {
+    await api(`/api/drafts/${draftId}/review`, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({reviewer_user_id: currentUser.id, decision, notes: ''})
+    });
+    await refresh();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+$('sendBtn').onclick = send;
+$('message').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+refresh().catch(err => $('chat').appendChild(el('div', `تعذّر تحميل الحالة: ${err.message}`, 'bubble agent')));
+</script>
+</body>
+</html>
