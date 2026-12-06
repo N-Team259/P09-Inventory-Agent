@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime
 from typing import Any, Callable
 
-ENABLED_TOOLS = {"smart_balancing", "contextual_forecast"}
+ENABLED_TOOLS = {"smart_balancing", "contextual_forecast", "arrange_fefo"}
 
 
 def _error(field: str, message: str, how_to_fix: str) -> dict[str, Any]:

@@ -110,7 +110,10 @@
         <div id="drafts"></div>
       </section>
       <section class="panel">
-        <h2>سجل تنفيذ الأدوات</h2>
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px">
+          <h2 style="margin:0">سجل تنفيذ الأدوات</h2>
+          <a href="/api/report?format=md" style="font-size:11px;color:#A78BFA;text-decoration:none;border:1px solid rgba(167,139,250,.3);padding:6px 10px;border-radius:10px">تحميل التقرير (MD)</a>
+        </div>
         <table><thead><tr><th>الأداة</th><th>الحالة</th><th>الزمن</th></tr></thead><tbody id="logs"></tbody></table>
       </section>
     </div>

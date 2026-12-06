@@ -3,6 +3,7 @@
 __pycache__/
 **/__pycache__/
 .pytest_cache/
+*.db
 database/*.db
 prototype/database/*.db
 prototype_v01/db/*.db

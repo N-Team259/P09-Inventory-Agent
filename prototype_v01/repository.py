@@ -64,6 +64,29 @@ def get_consumption(item_code: str, conn: Any = None, db_path: Path | str | None
     finally:
         _finish(c, owns)
 
+def get_batches(item_code: str | None = None, conn: Any = None, db_path: Path | str | None = None) -> list[dict[str, Any]]:
+    """قراءة فقط: جلب الدفعات (لا تعدّل أي رصيد)."""
+    c, owns = _connection(conn, db_path)
+    try:
+        if item_code:
+            rows = c.execute(
+                """SELECT b.batch_code, b.item_code, i.name AS item_name, b.remaining_quantity, b.expiry_date,
+                          b.received_date, b.location_code
+                   FROM batches b JOIN items i ON i.item_code = b.item_code
+                   WHERE b.item_code = ? ORDER BY (b.expiry_date IS NULL), b.expiry_date, b.batch_code""",
+                (item_code,),
+            ).fetchall()
+        else:
+            rows = c.execute(
+                """SELECT b.batch_code, b.item_code, i.name AS item_name, b.remaining_quantity, b.expiry_date,
+                          b.received_date, b.location_code
+                   FROM batches b JOIN items i ON i.item_code = b.item_code
+                   ORDER BY b.item_code, (b.expiry_date IS NULL), b.expiry_date, b.batch_code"""
+            ).fetchall()
+        return [dict(r) for r in rows]
+    finally:
+        _finish(c, owns)
+
 
 def get_state(db_path: Path | str | None = None) -> dict[str, Any]:
     c = connect(_path(db_path))
@@ -211,3 +234,106 @@ def get_user(user_id: int, db_path: Path | str | None = None) -> dict[str, Any] 
         return dict(row) if row else None
     finally:
         c.close()
+
+def get_report_data(db_path: Path | str | None = None) -> dict[str, Any]:
+    """قراءة فقط: تجميع بيانات التقرير مع ربط كل رقم بمعرّف سجل/حساب."""
+    c = connect(_path(db_path))
+    try:
+        users = [dict(r) for r in c.execute(
+            "SELECT id, username, full_name, role, department_scope FROM users ORDER BY id").fetchall()]
+        users_by_id = {u["id"]: u for u in users}
+
+        logs = [dict(r) for r in c.execute(
+            "SELECT * FROM agent_execution_log ORDER BY id ASC").fetchall()]
+        drafts = [dict(r) for r in c.execute(
+            "SELECT * FROM action_drafts ORDER BY id ASC").fetchall()]
+
+        # أسئلة المستخدم: من سجلات user_message
+        questions = []
+        for log in logs:
+            if log.get("tool_name") == "user_message":
+                inp = {}
+                try:
+                    inp = json.loads(log.get("input_json") or "{}")
+                except Exception:
+                    inp = {"raw": log.get("input_json")}
+                uid = inp.get("user_id")
+                u = users_by_id.get(uid, {})
+                questions.append({
+                    "log_id": log["id"],
+                    "request_id": log.get("request_id"),
+                    "created_at": log.get("created_at"),
+                    "user_id": uid,
+                    "user_name": u.get("full_name"),
+                    "user_role": u.get("role") or inp.get("user_role"),
+                    "message": inp.get("message"),
+                })
+
+        # استدعاءات الأدوات (كل ما ليس user_message/llm meta الخاصة بالرسالة النهائية يُعرض، مع إبراز الأدوات)
+        tool_calls = []
+        for log in logs:
+            name = log.get("tool_name") or ""
+            # نعرض سجلات الأدوات والـ llm_answer والأحداث المهمة
+            if name == "user_message":
+                continue
+            inp = _safe_json(log.get("input_json"))
+            out = _safe_json(log.get("output_json"))
+            tool_calls.append({
+                "log_id": log["id"],
+                "request_id": log.get("request_id"),
+                "step_number": log.get("step_number"),
+                "tool_name": name,
+                "status": log.get("status"),
+                "duration_ms": log.get("duration_ms"),
+                "created_at": log.get("created_at"),
+                "input": inp,
+                "output": out,
+            })
+
+        # المسودات + قرار الاعتماد
+        draft_rows = []
+        for d in drafts:
+            payload = _safe_json(d.get("payload_json"))
+            reviewer = users_by_id.get(d.get("reviewed_by_user_id"))
+            creator = users_by_id.get(d.get("created_by_user_id"))
+            draft_rows.append({
+                "draft_id": d["id"],
+                "draft_type": d.get("draft_type"),
+                "tool_name": d.get("tool_name"),
+                "status": d.get("status"),
+                "created_by_user_id": d.get("created_by_user_id"),
+                "created_by_name": (creator or {}).get("full_name"),
+                "created_at": d.get("created_at"),
+                "reviewed_by_user_id": d.get("reviewed_by_user_id"),
+                "reviewed_by_name": (reviewer or {}).get("full_name"),
+                "reviewed_at": d.get("reviewed_at"),
+                "review_notes": d.get("review_notes"),
+                "payload": payload,
+            })
+
+        return {
+            "generated_at": now_iso(),
+            "users": users,
+            "questions": questions,
+            "tool_calls": tool_calls,
+            "drafts": draft_rows,
+            "notes": [
+                "كل رقم في هذا التقرير مرتبط بمعرّف سجل (log_id) أو مسودة (draft_id) أو حساب مستخدم (user_id).",
+                "النتائج التقديرية (مثل التنبؤ) مبنية على بيانات الإدخال المسجلة وليست قياساً واقعياً مستقبلياً.",
+                "البيانات الناقصة/غير المتوفرة تظهر بوضوح كـ null أو 'غير متوفر'.",
+            ],
+        }
+    finally:
+        c.close()
+
+
+def _safe_json(text: Any) -> Any:
+    if text is None:
+        return None
+    if isinstance(text, (dict, list)):
+        return text
+    try:
+        return json.loads(text)
+    except Exception:
+        return {"raw_text": str(text)}
+

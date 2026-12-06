@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="N-Team icon">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="55%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="g2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#EAF5FF" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.55"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#1F6DE0" flood-opacity="0.28"/>
+    </filter>
+  </defs>
+  <g filter="url(#shadow)">
+    <rect x="14" y="14" width="100" height="100" rx="28" fill="url(#g1)"/>
+    <rect x="14" y="14" width="100" height="100" rx="28" fill="url(#g2)" opacity="0.12"/>
+    <path d="M39 86V42h10l30 28V42h10v44H79L49 58v28z" fill="#FFFFFF"/>
+    <circle cx="39" cy="42" r="4.5" fill="#C9E3FF"/>
+    <circle cx="89" cy="86" r="4.5" fill="#C9E3FF"/>
+    <path d="M25 64h10M93 64h10M64 25v10M64 93v10" stroke="rgba(255,255,255,0.55)" stroke-width="3.2" stroke-linecap="round"/>
+    <circle cx="25" cy="64" r="2.8" fill="#EAF5FF"/>
+    <circle cx="103" cy="64" r="2.8" fill="#EAF5FF"/>
+    <circle cx="64" cy="25" r="2.8" fill="#EAF5FF"/>
+    <circle cx="64" cy="103" r="2.8" fill="#EAF5FF"/>
+  </g>
+</svg>

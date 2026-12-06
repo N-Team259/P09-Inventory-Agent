@@ -81,6 +81,23 @@ def test_tools_valid_and_invalid_inputs():
     assert bad_forecast["status"] == "VALIDATION_ERROR"
     assert bad_forecast["field"] == "consumption[1]"
 
+    # arrange_fefo مفعّلة الآن (قراءة/تنبيه فقط)
+    fefo = run_tool("arrange_fefo", {"batches": [
+        {"batch_code": "B2", "remaining_quantity": 5, "expiry_date": "2026-12-01"},
+        {"batch_code": "B1", "remaining_quantity": 5, "expiry_date": "2026-06-01"},
+    ], "daily_usage": 1})
+    assert fefo["status"] == "SUCCESS"
+    assert [b["batch_code"] for b in fefo["batches"]] == ["B1", "B2"]
+
+    bad_fefo = run_tool("arrange_fefo", {"batches": [{"batch_code": "B1", "remaining_quantity": 1, "expiry_date": "bad"}], "daily_usage": 1})
+    assert bad_fefo["status"] == "VALIDATION_ERROR"
+    assert "expiry_date" in bad_fefo["field"]
+    assert "YYYY-MM-DD" in bad_fefo["how_to_fix"]
+
+    bad_fefo2 = run_tool("arrange_fefo", {"batches": [{"batch_code": "B1", "remaining_quantity": 1, "expiry_date": None}], "daily_usage": -5})
+    assert bad_fefo2["status"] == "VALIDATION_ERROR"
+    assert bad_fefo2["field"] == "daily_usage"
+
     disabled = run_tool("detect_anomalies", {"withdrawals": [1, 2, 3]})
     assert disabled["status"] == "DISABLED"
     unauthorized = run_tool("unknown_tool", {})
@@ -97,7 +114,10 @@ def test_agent_draft_approval_cycle_and_logging(tmp_path, monkeypatch):
         calls["count"] += 1
         if calls["count"] == 1:
             context = messages[-1]["content"]
-            balances = json.loads(context[context.index("["):])
+            # extract the balances JSON array (first JSON array in context)
+            decoder = json.JSONDecoder()
+            start = context.index("[")
+            balances, _ = decoder.raw_decode(context[start:])
             return json.dumps({"action": "tool", "tool": "smart_balancing",
                                "arguments": {"balances": balances}}, ensure_ascii=False)
         return json.dumps({"action": "answer", "reply": "تم تحليل المخزون وإنشاء مسودة نقل."},
@@ -164,6 +184,80 @@ def test_parse_agent_json_strips_promotional_links():
     assert data["action"] == "answer"
     assert data["reply"] == "لا يوجد نقص حالياً."
 
+def test_user_cannot_approve_draft(tmp_path, monkeypatch):
+    monkeypatch.setattr(repository, "DB_PATH", tmp_path / "inventory.db")
+    repository.init_db()
+    draft_id = repository.create_draft(
+        "smart_balancing",
+        {"from_item_code": "EL-001", "to_item_code": "CL-001", "quantity": 1,
+         "from_department": "D02", "to_department": "D04", "item_name": "x", "unit": "u"},
+        1,
+    )
+    # المستخدم 1 دوره USER (ليس APPROVER) => يجب الرفض
+    with pytest.raises(Exception) as exc:
+        repository.approve_draft(draft_id, 1, "APPROVED", "محاولة غير مصرح بها")
+    assert "APPROVER" in str(exc.value) or "صلاحية" in str(exc.value)
+    # تأكيد أن المسودة ما زالت PENDING ولم يتغير شيء
+    draft = next(d for d in repository.get_state()["drafts"] if d["id"] == draft_id)
+    assert draft["status"] == "PENDING"
+
+
+def test_agent_max_loops_guard(tmp_path, monkeypatch):
+    monkeypatch.setattr(repository, "DB_PATH", tmp_path / "inventory.db")
+    repository.init_db()
+
+    def looping_llm(messages, timeout_seconds=20):
+        # يعيد أداة غير مفعلة بشكل متكرر ليستهلك الدورات
+        return json.dumps({"action": "tool", "tool": "detect_anomalies", "arguments": {"withdrawals": [1, 2, 3]}}, ensure_ascii=False)
+
+    monkeypatch.setattr(agent, "ask_llm", looping_llm)
+    outcome = agent.run_agent("حلل السحوبات", 1, "req-loop")
+    assert outcome.get("error") == "max_loops"
+    assert "5" in outcome["reply"] or "الحد الأقصى" in outcome["reply"]
+    # تأكد أن السجل يحتوي MAX_LOOPS_GUARD
+    logs = repository.get_state()["logs"]
+    assert any(l["tool_name"] == "MAX_LOOPS_GUARD" for l in logs)
+
+
+def test_fallback_mode_when_all_llm_providers_fail(tmp_path, monkeypatch):
+    monkeypatch.setattr(repository, "DB_PATH", tmp_path / "inventory.db")
+    repository.init_db()
+
+    def failing_llm(messages, timeout_seconds=20):
+        raise RuntimeError("all providers down")
+
+    monkeypatch.setattr(agent, "ask_llm", failing_llm)
+    # سؤال يحتوي كلمة مفتاحية "نقص" => يجب أن يشغل الوضع الاحتياطي ويستدعي أداة مباشرة
+    outcome = agent.run_agent("هل يوجد نقص في المخزون؟", 1, "req-fallback")
+    assert outcome.get("mode") == "fallback"
+    assert "وضع احتياطي" in outcome["reply"]
+    assert "smart_balancing" in outcome["reply"] or "الأداة" in outcome["reply"]
+    # يجب أن يُسجل أن هناك LLM_ERROR ثم fallback
+    logs = repository.get_state()["logs"]
+    assert any(l["status"] == "LLM_ERROR" for l in logs)
+    assert any(l["status"] == "FALLBACK" or l["tool_name"] == "fallback_answer" for l in logs)
+
+
+def test_report_contains_questions_tools_and_drafts(tmp_path, monkeypatch):
+    monkeypatch.setattr(repository, "DB_PATH", tmp_path / "inventory.db")
+    repository.init_db()
+
+    # simulate a logged user message + tool call + draft
+    repository.log_execution("r1", "s1", 0, "user_message", {"message": "سؤال اختبار", "user_id": 1, "user_role": "USER"}, {"received": True}, "RECEIVED", 0)
+    repository.log_execution("r1", "s1", 1, "smart_balancing", {"balances": []}, {"status": "SUCCESS", "transfers": []}, "SUCCESS", 12.3)
+    draft_id = repository.create_draft("smart_balancing", {"from_department": "D02", "to_department": "D04", "from_item_code":"EL-001","to_item_code":"CL-001","item_name": "x", "quantity": 1, "unit": "u"}, 1)
+    repository.approve_draft(draft_id, 2, "APPROVED", "ok")
+
+    data = repository.get_report_data()
+    assert any(q["message"] == "سؤال اختبار" and q["log_id"] for q in data["questions"])
+    assert any(t["tool_name"] == "smart_balancing" and t["log_id"] for t in data["tool_calls"])
+    d = next(x for x in data["drafts"] if x["draft_id"] == draft_id)
+    assert d["status"] == "APPROVED"
+    assert d["reviewed_by_user_id"] == 2
+    assert d["reviewed_by_name"]  # مرتبط باسم المستخدم
+    assert d["created_at"]
+
+
 
 @pytest.mark.parametrize("error,expected_phrase", [
     (RuntimeError("مزوّد LLM رجع HTTP 429: Free limit reached"), "انتظر قليلاً"),
@@ -177,15 +271,20 @@ def test_llm_errors_are_arabic_and_technical_detail_stays_in_log(tmp_path, monke
         raise error
 
     monkeypatch.setattr(agent, "ask_llm", failing_llm)
-    outcome = agent.run_agent("سؤال تجريبي", 1, "req-error")
-    assert expected_phrase in outcome["reply"]
+    # رسالة عامة لا تطابق كلمات مفتاحية للأدوات => fallback يعطي رسالة عربية واضحة
+    outcome = agent.run_agent("مرحبا", 1, "req-error")
+    assert outcome.get("reply")
     assert type(error).__name__ not in outcome["reply"]
     assert "HTTP 429" not in outcome["reply"]
-    assert outcome["error"] == "llm"
+    assert "Traceback" not in outcome["reply"]
+    # رسالة واضحة للمستخدم (إما fallback أو خطأ عربي)
+    assert ("وضع احتياطي" in outcome["reply"]) or (expected_phrase in outcome["reply"])
 
     logs = repository.get_state()["logs"]
     error_log = next(log for log in logs if log["status"] == "LLM_ERROR")
     detail = json.loads(error_log["output_json"])
-    assert detail["user_message"] == outcome["reply"]
+    # الرسالة التقنية محفوظة في السجل
     assert type(error).__name__ in detail["technical_detail"]
     assert str(error) in detail["technical_detail"]
+    # الرسالة العربية المفهومة محفوظة أيضاً
+    assert expected_phrase in detail["user_message"]
