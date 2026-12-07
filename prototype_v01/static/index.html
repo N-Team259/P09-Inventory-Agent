@@ -109,10 +109,27 @@
         <h2>مسودات بانتظار الاعتماد</h2>
         <div id="drafts"></div>
       </section>
+      <section class="panel" id="interview12" style="display:none">
+        <h2 style="margin:0 0 10px 0">أسئلة المقابلة (نقطة 12) — دليل العرض</h2>
+        <div class="log" style="font-size:12px;line-height:1.9">
+          <div><b>1)</b> كيف تتم متابعة المخزون حالياً؟ وما السجلات المستخدمة؟</div>
+          <div><b>2)</b> ما المواد التي يتكرر نقصها أو انتهاء صلاحيتها؟ وما أثر ذلك؟ (اعرض smart_balancing + FEFO)</div>
+          <div><b>3)</b> كيف تُتخذ قرارات إعادة الطلب؟ ومن يعتمدها؟ (مسودة PENDING ثم اعتماد APPROVER)</div>
+          <div><b>4)</b> هل يُشارك الفائض بين الأقسام حالياً؟ (اقتراح نقل بين الأقسام)</div>
+          <div><b>5)</b> ما المواد التي تحتاج تخزين/تبريد خاص؟ وهل بعضها بلا تاريخ انتهاء؟ (storage_locations/batches)</div>
+          <div><b>6)</b> هل تعتمدون 5 أدوار أم دورين (USER/APPROVER)؟ (تأكيد RBAC)</div>
+          <div><b>7)</b> ما التقارير المطلوبة وبأي صيغة؟ وما معيار نجاح النظام؟ (زر تحميل التقرير MD)</div>
+          <div style="opacity:.75;margin-top:6px">ملاحظة: الوكيل يقترح فقط؛ لا تعديل رصيد بدون مسودة معتمدة (NFR-02) + سجل تنفيذ + تقرير مربوط بـ IDs.</div>
+        </div>
+      </section>
+
       <section class="panel">
         <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:10px">
           <h2 style="margin:0">سجل تنفيذ الأدوات</h2>
-          <a href="/api/report?format=md" style="font-size:11px;color:#A78BFA;text-decoration:none;border:1px solid rgba(167,139,250,.3);padding:6px 10px;border-radius:10px">تحميل التقرير (MD)</a>
+          <div style="display:flex;gap:8px;align-items:center">
+            <a href="/api/report?format=md" style="font-size:11px;color:#A78BFA;text-decoration:none;border:1px solid rgba(167,139,250,.3);padding:6px 10px;border-radius:10px">تحميل التقرير (MD)</a>
+            <button onclick="document.getElementById('interview12').style.display=document.getElementById('interview12').style.display==='none'?'block':'none'" style="font-size:11px;color:#22D3EE;background:transparent;cursor:pointer;border:1px solid rgba(34,211,238,.3);padding:6px 10px;border-radius:10px">أسئلة المقابلة (12)</button>
+          </div>
         </div>
         <table><thead><tr><th>الأداة</th><th>الحالة</th><th>الزمن</th></tr></thead><tbody id="logs"></tbody></table>
       </section>
