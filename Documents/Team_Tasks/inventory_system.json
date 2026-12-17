@@ -1,0 +1,396 @@
+{
+  "uuid": "65294580-55e2-435f-b4c9-b6e385d9c5ac",
+  "lastMigration": 33,
+  "name": "inventory system",
+  "endpointPrefix": "",
+  "latency": 0,
+  "port": 3000,
+  "hostname": "",
+  "folders": [],
+  "routes": [
+    {
+      "uuid": "f5805cc7-9930-40e9-bcd1-9a5f641fbd41",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "departments",
+      "responses": [
+        {
+          "uuid": "8cf9044b-9d81-4511-8706-83b9b3f64fd8",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "09je",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "2c12b316-f159-4bd9-b7cf-7753d3ab4ff2",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "items",
+      "responses": [
+        {
+          "uuid": "d8a751ef-bf8c-4916-aed4-4e07415c1d3e",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "ywg2",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "b4429a19-79d0-4f4c-b74a-0ccadbcff132",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "storage_locations",
+      "responses": [
+        {
+          "uuid": "272e9991-da51-4e1b-867c-96d575665ce7",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "4a72",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "bbca408d-dba5-427d-baa7-72cbf4707caf",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "users",
+      "responses": [
+        {
+          "uuid": "50fc563f-ecff-4ed9-b8a4-ffc69450d50f",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "oxdn",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "54ee051d-ce6d-426c-8980-1d47cb0d8722",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "Batches",
+      "responses": [
+        {
+          "uuid": "87755a7b-41d0-4ad5-abea-e3d1f2a51b99",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "0po2",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "6634484e-df95-4f2d-a7e8-6c456e7d302c",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "Action_drafts",
+      "responses": [
+        {
+          "uuid": "b1f00463-f961-4c66-ab3c-2e94b271b0ba",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "kykd",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "797256b7-8480-4353-bd7b-98707113314d",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "stock_movements",
+      "responses": [
+        {
+          "uuid": "96723761-ca37-4ceb-8656-c1fce767a406",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "n6o9",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    },
+    {
+      "uuid": "50177101-82d2-4129-9778-994a938fede2",
+      "type": "http",
+      "documentation": "",
+      "method": "get",
+      "endpoint": "Agent_execution_log",
+      "responses": [
+        {
+          "uuid": "09510971-8690-4988-9afe-f089ba1397df",
+          "body": "{}",
+          "latency": 0,
+          "statusCode": 200,
+          "label": "",
+          "headers": [],
+          "bodyType": "DATABUCKET",
+          "filePath": "",
+          "databucketID": "p9mb",
+          "sendFileAsBody": false,
+          "rules": [],
+          "rulesOperator": "OR",
+          "disableTemplating": false,
+          "fallbackTo404": false,
+          "default": true,
+          "crudKey": "id",
+          "callbacks": []
+        }
+      ],
+      "responseMode": null,
+      "streamingMode": null,
+      "streamingInterval": 0
+    }
+  ],
+  "rootChildren": [
+    {
+      "type": "route",
+      "uuid": "f5805cc7-9930-40e9-bcd1-9a5f641fbd41"
+    },
+    {
+      "type": "route",
+      "uuid": "2c12b316-f159-4bd9-b7cf-7753d3ab4ff2"
+    },
+    {
+      "type": "route",
+      "uuid": "b4429a19-79d0-4f4c-b74a-0ccadbcff132"
+    },
+    {
+      "type": "route",
+      "uuid": "bbca408d-dba5-427d-baa7-72cbf4707caf"
+    },
+    {
+      "type": "route",
+      "uuid": "54ee051d-ce6d-426c-8980-1d47cb0d8722"
+    },
+    {
+      "type": "route",
+      "uuid": "6634484e-df95-4f2d-a7e8-6c456e7d302c"
+    },
+    {
+      "type": "route",
+      "uuid": "797256b7-8480-4353-bd7b-98707113314d"
+    },
+    {
+      "type": "route",
+      "uuid": "50177101-82d2-4129-9778-994a938fede2"
+    }
+  ],
+  "proxyMode": false,
+  "proxyHost": "",
+  "proxyRemovePrefix": false,
+  "tlsOptions": {
+    "enabled": false,
+    "type": "CERT",
+    "pfxPath": "",
+    "certPath": "",
+    "keyPath": "",
+    "caPath": "",
+    "passphrase": ""
+  },
+  "cors": true,
+  "headers": [
+    {
+      "key": "Content-Type",
+      "value": "application/json"
+    },
+    {
+      "key": "Access-Control-Allow-Origin",
+      "value": "*"
+    },
+    {
+      "key": "Access-Control-Allow-Methods",
+      "value": "GET,POST,PUT,PATCH,DELETE,HEAD,OPTIONS"
+    },
+    {
+      "key": "Access-Control-Allow-Headers",
+      "value": "Content-Type, Origin, Accept, Authorization, Content-Length, X-Requested-With"
+    }
+  ],
+  "proxyReqHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "proxyResHeaders": [
+    {
+      "key": "",
+      "value": ""
+    }
+  ],
+  "data": [
+    {
+      "uuid": "6dd2ede1-30d5-4c7b-a5d1-03c175bfb018",
+      "id": "09je",
+      "name": "departments",
+      "documentation": "",
+      "value": "[\n {\n   \"department_id\": 1,\n  \"department_code\":\"D001\",\n  \"department_name\": \"Engineering\",\n  \"description\": \"Eengineering Department\"\n  },\n  {\n    \"department_id\": 2,\n    \"department_code\": \"D002\",\n    \"department_name\": \"medical\",\n    \"description\": \"medical department\"\n  }\n  ]"
+    },
+    {
+      "uuid": "2956ca4c-ea99-417c-81e0-90f451451d1c",
+      "id": "ywg2",
+      "name": "items",
+      "documentation": "",
+      "value": "[\n{\n  \"item_id\": 1,\n  \"item_code\": \"IT001\",\n  \"item_name\": \"laptop\",\n  \"category\": \"Electronics\",\n  \"unit\": \"piece\"\n},\n{\n  \"item_id\": 2,\n  \"item_code\": \"IT002\",\n  \"item_name\": \"printer\",\n  \"category\": \"Electronics\",\n  \"unit\": \"piece\"\n},\n{\n  \"item_id\": 3,\n  \"item_code\": \"IT003\",\n  \"item_name\": \"paper\",\n  \"category\": \"office supplies\",\n  \"unit\": \"box\"\n}\n]\n"
+    },
+    {
+      "uuid": "177587ba-29c9-413a-a250-f600b7813312",
+      "id": "4a72",
+      "name": "storage_locations",
+      "documentation": "",
+      "value": "[\n  {\n    \"location_id\": 1,\n    \"department_id\": 1,\n    \"location_code\": \"LOC001\",\n    \"location_name\": \"main warehouse\",\n    \"storage_zone\": \"normal\",\n    \"temperature_min_c\": 15,\n    \"temperature_max_c\": 25,\n    \"safety_notes\": \"keep the area clean and dry\"\n  },\n  {\n    \"location_id\": 2,\n    \"department_id\": 2,\n    \"location_code\": \"LOC002\",\n    \"location_name\": \"medical storage\",\n    \"storage_zone\": \"cold\",\n    \"temperature_min_c\": 2,\n    \"temperature_max_c\": 8,\n    \"safety_notes\": \"keep temperature controlled\"\n  }\n]"
+    },
+    {
+      "uuid": "d131048c-5e1c-44ba-9d3a-e17d0a292883",
+      "id": "oxdn",
+      "name": "users",
+      "documentation": "",
+      "value": "[\n{\n  \"user_id\": 1,\n  \"full_name\": \"Ahmed Ali\",\n  \"username\": \"ahmed_receiving\",\n  \"role\": \"receiving_clerk\",\n  \"is_active\": true\n},\n{\n  \"user_id\": 2,\n  \"full_name\": \"ALI HUSSEIN\",\n  \"username\": \"ali_dispatch\",\n  \"role\": \"dispatch_clerk\",\n  \"is_active\": true\n},\n{\n  \"user_id\": 3,\n  \"full_name\": \"sara ahmed\",\n  \"username\": \"sara-auditor\",\n  \"role\": \"auditor\",\n  \"is_active\": true\n},\n{\n  \"user_id\": 4,\n  \"full_name\": \"omar khalid\",\n  \"username\": \"omar_supervisor\",\n  \"role\": \"supervisor\",\n  \"is_active\": true\n},\n{\n  \"user_id\": 5,\n  \"full_name\": \"maryam amjad\",\n  \"username\": \"maryam_admin\",\n  \"role\": \"admin\",\n  \"is_active\": true\n}\n]"
+    },
+    {
+      "uuid": "cfd2b94c-b1ae-4c7e-befd-52b42ca5e85a",
+      "id": "0po2",
+      "name": "Batches",
+      "documentation": "",
+      "value": "[\n{\n  \"batch_id\": 1,\n  \"item_id\": 1,\n  \"location_id\": 1,\n  \"batch_code\": \"BATCH001\",\n  \"received_date\": \"2026-12-01\",\n  \"expiry_date\": null,\n  \"received_quantity\": 20,\n  \"remaining_quantity\": 15,\n  \"supplier_label\": \"Tech supplier\"\n},\n{\n  \"batch_id\": 2,\n  \"item_id\": 2,\n  \"location_id\": 1,\n  \"batch_code\": \"BATCH002\",\n  \"received_date\": \"2026-12-03\",\n  \"expiry_date\": null,\n  \"received_quantity\": 10,\n  \"remaining_quantity\": 8,\n  \"supplier_label\": \"office supplier\"\n},\n{\n  \"batch_id\": 3,\n  \"item_id\": 3,\n  \"location_id\": 2,\n  \"batch_code\": \"BATCH003\",\n  \"received_date\": \"2026-12-05\",\n  \"expiry_date\": \"2027-06-30\",\n  \"received_quantity\": 50,\n  \"remaining_quantity\": 40,\n  \"supplier_label\": \"medical supplier\"\n}\n]"
+    },
+    {
+      "uuid": "482143c2-dae7-489f-a1e9-e2c6bb3123a4",
+      "id": "kykd",
+      "name": "Action_drafts",
+      "documentation": "",
+      "value": "[\n{\n  \"draft_id\": 1,\n  \"action_type\": \"RECEIVE\",\n  \"source_department_id\": null,\n  \"target_department_id\": 1,\n  \"payload_json\": \"{\\\"item_id\\\":1,\\\"quantity\\\":10}\",\n  \"status\": \"PENDING\",\n  \"created_by_user_id\": 1,\n  \"reviewed_by_user_id\": null,\n  \"created_at\": \"2026-12-10T09:00:00\",\n  \"reviewed_at\": null,\n  \"review_note\": null\n},\n{\n  \"draft_id\": 2,\n  \"action_type\": \"TRANSFER\",\n  \"source_department_id\": 1,\n  \"target_department_id\": 2,\n  \"payload_json\": \"{\\\"item_id\\\":2,\\\"quantity\\\":5}\",\n  \"status\": \"APPROVED\",\n  \"created_by_user_id\":2,\n  \"reviewed_by_user_id\": 4,\n  \"created_at\": \"2026-12-11T10:00:00\",\n  \"reviewed_at\": \"2026-12-11T11:00:00\",\n  \"review_note\": \"APPROVED by supervisor\"\n}\n]"
+    },
+    {
+      "uuid": "5d204199-9346-4d34-9308-5733e4f6adb9",
+      "id": "n6o9",
+      "name": "stock_movements",
+      "documentation": "",
+      "value": "[\n{\n\"movement_id\": 1,\n\"item_id\": 1,\n\"batch_id\": 1,\n\"movement_type\": \"RECEIVE\",\n\"quantity\": 10,\n\"unit\": \"piece\",\n\"from_department_id\": null,\n\"to_department_id\": 1,\n\"performed_by_user_id\": 1,\n\"approved_draft_id\": null,\n\"movement_note\": \"initial stock received\",\n\"movement_at\": \"2026-12-10T09:30:00\"\n},\n{\n\"movement_id\": 2,\n\"item_id\": 2,\n\"batch_id\": 2,\n\"movement_type\": \"TRANSFER\",\n\"quantity\": 5,\n\"unit\": \"piece\",\n\"from_department_id\": 1,\n\"to_department_id\": 2,\n\"performed_by_user_id\": 2,\n\"approved_draft_id\": 2,\n\"movement_note\": \"Approved stock transfer\",\n\"movement_at\": \"2026-12-11T11:30:00\"\n}\n]"
+    },
+    {
+      "uuid": "5f3f8c48-1269-4c85-b1ff-ea5453da972b",
+      "id": "p9mb",
+      "name": "Agent_execution_log",
+      "documentation": "",
+      "value": "[\n{\n\"log_id\": 1,\n\"request_id\": \"REQ001\",\n\"tool_name\": \"check_stock\",\n\"input_json\": \"{\\\"item_id\\\":1}\",\n\"output_json\": \"{\\\"available_quantity\\\":15}\",\n\"execution_status\": \"SUCCESS\",\n\"duration_ms\": 120,\n\"executed_at\": \"2026-12-15T09:00:00\",\n\"error_message\": null\n},\n{\n\"log_id\": 2,\n\"request_id\": \"REQ002\",\n\"tool_name\": \"create-draft\",\n\"input_json\": \"{\\\"item_id\\\":2}\",\n\"output_json\": \"{\\\"draft_id\\\":2}\",\n\"execution_status\": \"SUCCESS\",\n\"duration_ms\": 180,\n\"executed_at\": \"2026-12-15T09:10:00\",\n\"error_message\": null\n},\n{\n\"log_id\": 3,\n\"request_id\": \"REQ003\",\n\"tool_name\": \"check_expiry\",\n\"input_json\": \"{\\\"batch_id\\\":3}\",\n\"output_json\": \"{\\\"expiry_date\\\":\\\"2027-06-30\\\"}\",\n\"execution_status\": \"FAILED\",\n\"duration_ms\": 90,\n\"executed_at\": \"2026-12-15T09:20:00\",\n\"error_message\": \"temporary test error\"\n}\n]"
+    }
+  ],
+  "callbacks": []
+}
