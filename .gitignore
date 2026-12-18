@@ -1,3 +1,4 @@
+.env.*
 .env
 .venv/
 __pycache__/
@@ -7,3 +8,4 @@ __pycache__/
 database/*.db
 prototype/database/*.db
 prototype_v01/db/*.db
+venv/
